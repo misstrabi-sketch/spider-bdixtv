@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BD LIVE TV - Live Stream</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            padding: 16px;
+        }
+        .player-card {
+            max-width: 1000px;
+            width: 100%;
+            background: #141416;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .player-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 24px;
+            background: #1a1a1e;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            flex-wrap: wrap;
+        }
+        .player-header i {
+            color: #e50914;
+            font-size: 1.8rem;
+        }
+        .player-header h2 {
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+        .player-header .badge {
+            margin-left: auto;
+            background: #e50914;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 40px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stream-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #0e0e10;
+            padding: 6px 14px 6px 18px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.06);
+            margin-left: 12px;
+        }
+        .stream-selector label {
+            color: #8b909a;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+        .stream-selector select {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 6px 4px;
+            outline: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            max-width: 180px;
+        }
+        .stream-selector select option {
+            background: #1a1a1e;
+            color: #fff;
+        }
+        .video-wrap {
+            position: relative;
+            background: #000;
+        }
+        .video-wrap video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #0b0b0b;
+        }
+        .fallback-msg {
+            display: none;
+            color: #aaa;
+            text-align: center;
+            padding: 40px 20px;
+            background: #101013;
+        }
+        .video-wrap video:not([src]) + .fallback-msg {
+            display: block;
+        }
+        .player-footer {
+            padding: 16px 24px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #141416;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .player-footer .info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #8b909a;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+        .player-footer .info i {
+            color: #22c55e;
+        }
+        .player-footer .info strong {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+        .player-footer .copy-link {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #c7cad1;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .player-footer .copy-link:hover {
+            background: rgba(34,197,94,0.12);
+            border-color: #22c55e;
+            color: #fff;
+        }
+        .player-footer .copy-link i {
+            color: #22c55e;
+        }
+        @media (max-width: 700px) {
+            .player-header { flex-direction: column; align-items: stretch; gap: 10px; }
+            .player-header .badge { margin-left: 0; align-self: flex-start; }
+            .stream-selector { margin-left: 0; justify-content: space-between; }
+            .player-footer { flex-direction: column; align-items: flex-start; }
+        }
+        @media (max-width: 450px) {
+            .player-header h2 { font-size: 1rem; }
+            .stream-selector { flex-wrap: wrap; padding: 8px 14px; }
+            .stream-selector select { max-width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<div class="player-card">
+    <!-- header -->
+    <div class="player-header">
+        <i class="fas fa-play-circle"></i>
+        <h2>GoogleTV · Live Stream</h2>
+        <span class="badge"><i class="fas fa-circle" style="font-size:0.5rem;color:#4ade80;"></i> LIVE</span>
+        <div class="stream-selector">
+            <label for="streamSelect"><i class="fas fa-arrow-right-arrow-left"></i> স্ট্রিম</label>
+            <select id="streamSelect">
+                <option value="https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8">ZOOM</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1715/output/1715-audio_113452_eng=113200-video=1692000.m3u8">Bangla Vison</option>
+                <option value="https://wiselp.wiseplayout.com/9XM/HD1080/HD1080.m3u8">9xm HD</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8">Channel 1</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1703/output/1703-audio_113332_eng=113200-video=1692000.m3u8">Channel 24</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1729/output/1729-audio_113592_eng=113200-video=2202800.m3u8">Channel 9</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1723/output/1723-audio_113532_eng=113200-video=2202800.m3u8">Channel I</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1728/output/1728-audio_113582_eng=113200-video=3224800.m3u8">DBC News Bangla</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1711/output/1711-audio_113412_eng=113200-video=2202800.m3u8">Channel 1711</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=2202800.m3u8">channel EKattur</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704-audio_113342_eng=113200-video=1692000.m3u8">Independent</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1701/output/1701-audio_113312_eng=113200-video=2202800.m3u8">Jamuna TV</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1708/output/1708-audio_113382_eng=113200-video=2407200.m3u8">Channel 1708</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- video player -->
+    <div class="video-wrap">
+        <video id="liveVideo" controls autoplay playsinline>
+            <source src="https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8" type="application/x-mpegURL" />
+            <source src="https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8" type="video/mp4" />
+            আপনার ব্রাউজার এই ভিডিও ফরম্যাট সাপোর্ট করে না।
+        </video>
+        <div class="fallback-msg" id="fallbackMsg">
+            <i class="fas fa-exclamation-triangle" style="font-size:2rem;color:#e50914;display:block;margin-bottom:10px;"></i>
+            <p>স্ট্রিম লোড হচ্ছে না। <br /> নিচের লিংকটি কপি করে অন্য প্লেয়ারে চেষ্টা করুন।</p>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <div class="player-footer">
+        <div class="info">
+            <span id="streamLabel"><i class="fas fa-link"></i> <strong>Google DAI</strong></span>
+            <span><i class="fas fa-server"></i> <span id="serverLabel">dai.google.com</span></span>
+            <span><i class="fas fa-signal"></i> Auto</span>
+        </div>
+        <div>
+            <a href="#" class="copy-link" id="copyLinkBtn">
+                <i class="fas fa-copy"></i> কপি লিংক
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const video = document.getElementById('liveVideo');
+        const copyBtn = document.getElementById('copyLinkBtn');
+        const streamSelect = document.getElementById('streamSelect');
+        const streamLabel = document.getElementById('streamLabel');
+        const serverLabel = document.getElementById('serverLabel');
+        const fallbackMsg = document.getElementById('fallbackMsg');
+
+        // stream map for display
+        const streamInfo = {
+            'https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8': {
+                name: 'Google DAI',
+                server: 'dai.google.com'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1715/output/1715-audio_113452_eng=113200-video=1692000.m3u8': {
+                name: 'BPK TV',
+                server: 'gpcdn.net'
+            },
+            'https://wiselp.wiseplayout.com/9XM/HD1080/HD1080.m3u8': {
+                name: '9xm HD',
+                server: 'wiseplayout.com'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8': {
+                name: 'Channel 1',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1703/output/1703-audio_113332_eng=113200-video=1692000.m3u8': {
+                name: 'Channel 24',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1729/output/1729-audio_113592_eng=113200-video=2202800.m3u8': {
+                name: 'Channel 9',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1723/output/1723-audio_113532_eng=113200-video=2202800.m3u8': {
+                name: 'Channel I',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1728/output/1728-audio_113582_eng=113200-video=3224800.m3u8': {
+                name: 'DBC News Bangla',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1711/output/1711-audio_113412_eng=113200-video=2202800.m3u8': {
+                name: 'Channel 1711',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=2202800.m3u8': {
+                name: 'channel EKattur',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704-audio_113342_eng=113200-video=1692000.m3u8': {
+                name: 'Independent',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1701/output/1701-audio_113312_eng=113200-video=2202800.m3u8': {
+                name: 'Jamuna TV',
+                server: 'gpcdn.net'
+            },
+            'https://owrcovcrpy.gpcdn.net/bpk-tv/1708/output/1708-audio_113382_eng=113200-video=2407200.m3u8': {
+                name: 'Channel 1708',
+                server: 'gpcdn.net'
+            }
+        };
+
+        function getStreamInfo(url) {
+            return streamInfo[url] || { name: 'Unknown', server: 'unknown' };
+        }
+
+        function loadStream(url) {
+            // update video source
+            const source = video.querySelector('source');
+            if (source) {
+                source.src = url;
+                video.load();
+                video.play().catch(() => {});
+            }
+
+            // update labels
+            const info = getStreamInfo(url);
+            streamLabel.innerHTML = `<i class="fas fa-link"></i> <strong>${info.name}</strong>`;
+            serverLabel.textContent = info.server;
+
+            // hide fallback
+            fallbackMsg.style.display = 'none';
+        }
+
+        // switch on select change
+        streamSelect.addEventListener('change', function() {
+            const url = this.value;
+            loadStream(url);
+        });
+
+        // copy button
+        copyBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const currentUrl = streamSelect.value;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentUrl)
+                    .then(() => {
+                        const original = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> কপি হয়েছে!';
+                        setTimeout(() => { copyBtn.innerHTML = original; }, 2000);
+                    })
+                    .catch(() => fallbackCopy(currentUrl));
+            } else {
+                fallbackCopy(currentUrl);
+            }
+        });
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                const original = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> কপি হয়েছে!';
+                setTimeout(() => { copyBtn.innerHTML = original; }, 2000);
+            } catch (err) {
+                alert('লিংক কপি করতে সমস্যা হয়েছে। নিচের লিংকটি কপি করুন:\n' + text);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // if video fails to load after 10 sec, show fallback message
+        setTimeout(() => {
+            if (video.readyState === 0) {
+                fallbackMsg.style.display = 'block';
+            }
+        }, 10000);
+
+        video.addEventListener('error', function() {
+            fallbackMsg.style.display = 'block';
+        });
+
+        // init: set correct labels on load
+        const initialUrl = streamSelect.value;
+        const info = getStreamInfo(initialUrl);
+        streamLabel.innerHTML = `<i class="fas fa-link"></i> <strong>${info.name}</strong>`;
+        serverLabel.textContent = info.server;
+    })();
+</script>
+
+</body>
+</html>
