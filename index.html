@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BD LIVE TV - Live Stream</title>
+    <title>BD LIVE TV</title>
     <style>
         * {
             margin: 0;
@@ -11,7 +11,7 @@
             box-sizing: border-box;
         }
         body {
-            background: #0a0a0a;
+            background: #f9f300;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -181,12 +181,14 @@
     <!-- header -->
     <div class="player-header">
         <i class="fas fa-play-circle"></i>
-        <h2>GoogleTV · Live Stream</h2>
+        <h2>BD LIVE TV</h2>
         <span class="badge"><i class="fas fa-circle" style="font-size:0.5rem;color:#4ade80;"></i> LIVE</span>
         <div class="stream-selector">
             <label for="streamSelect"><i class="fas fa-arrow-right-arrow-left"></i> স্ট্রিম</label>
             <select id="streamSelect">
-                <option value="https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8">ZOOM</option>
+                <option value="https://live.thebosstv.com:30443/dwlive/Somoy-TV/chunks.m3u8">FIFA World Cup</option>
+                <option value="https://bdixserver.tvhunter.top/ant1009/tracks-v1a1/mono.m3u8">Tsports</option>
+                <option value="https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8">ZOOM MUSIC</option>
                 <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1715/output/1715-audio_113452_eng=113200-video=1692000.m3u8">Bangla Vison</option>
                 <option value="https://wiselp.wiseplayout.com/9XM/HD1080/HD1080.m3u8">9xm HD</option>
                 <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1702/output/1702-audio_113322_eng=113200-video=2202800.m3u8">Channel 1</option>
@@ -194,11 +196,11 @@
                 <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1729/output/1729-audio_113592_eng=113200-video=2202800.m3u8">Channel 9</option>
                 <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1723/output/1723-audio_113532_eng=113200-video=2202800.m3u8">Channel I</option>
                 <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1728/output/1728-audio_113582_eng=113200-video=3224800.m3u8">DBC News Bangla</option>
-                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1711/output/1711-audio_113412_eng=113200-video=2202800.m3u8">Channel 1711</option>
-                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=2202800.m3u8">channel EKattur</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1711/output/1711-audio_113412_eng=113200-video=2202800.m3u8">Diptto Tv</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=2202800.m3u8">EKattur</option>
                 <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704-audio_113342_eng=113200-video=1692000.m3u8">Independent</option>
                 <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1701/output/1701-audio_113312_eng=113200-video=2202800.m3u8">Jamuna TV</option>
-                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1708/output/1708-audio_113382_eng=113200-video=2407200.m3u8">Channel 1708</option>
+                <option value="https://owrcovcrpy.gpcdn.net/bpk-tv/1708/output/1708-audio_113382_eng=113200-video=2407200.m3u8">News24 Bangla</option>
             </select>
         </div>
     </div>
@@ -206,8 +208,8 @@
     <!-- video player -->
     <div class="video-wrap">
         <video id="liveVideo" controls autoplay playsinline>
-            <source src="https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8" type="application/x-mpegURL" />
-            <source src="https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8" type="video/mp4" />
+            <source src="https://live.thebosstv.com:30443/dwlive/Somoy-TV/chunks.m3u8" type="application/x-mpegURL" />
+            <source src="https://live.thebosstv.com:30443/dwlive/Somoy-TV/chunks.m3u8" type="video/mp4" />
             আপনার ব্রাউজার এই ভিডিও ফরম্যাট সাপোর্ট করে না।
         </video>
         <div class="fallback-msg" id="fallbackMsg">
@@ -219,8 +221,8 @@
     <!-- footer -->
     <div class="player-footer">
         <div class="info">
-            <span id="streamLabel"><i class="fas fa-link"></i> <strong>Google DAI</strong></span>
-            <span><i class="fas fa-server"></i> <span id="serverLabel">dai.google.com</span></span>
+            <span id="streamLabel"><i class="fas fa-link"></i> <strong>FIFA World Cup</strong></span>
+            <span><i class="fas fa-server"></i> <span id="serverLabel">thebosstv.com</span></span>
             <span><i class="fas fa-signal"></i> Auto</span>
         </div>
         <div>
@@ -242,12 +244,20 @@
 
         // stream map for display
         const streamInfo = {
+            'https://live.thebosstv.com:30443/dwlive/Somoy-TV/chunks.m3u8': {
+                name: 'FIFA World Cup',
+                server: 'thebosstv.com'
+            },
+            'https://bdixserver.tvhunter.top/ant1009/tracks-v1a1/mono.m3u8': {
+                name: 'Tsports',
+                server: 'tvhunter.top'
+            },
             'https://dai.google.com/linear/hls/event/JCAm25qkRXiKcK1AJMlvKQ/master.m3u8': {
-                name: 'Google DAI',
+                name: 'ZOOM MUSIC',
                 server: 'dai.google.com'
             },
             'https://owrcovcrpy.gpcdn.net/bpk-tv/1715/output/1715-audio_113452_eng=113200-video=1692000.m3u8': {
-                name: 'BPK TV',
+                name: 'Bangla Vison',
                 server: 'gpcdn.net'
             },
             'https://wiselp.wiseplayout.com/9XM/HD1080/HD1080.m3u8': {
@@ -275,11 +285,11 @@
                 server: 'gpcdn.net'
             },
             'https://owrcovcrpy.gpcdn.net/bpk-tv/1711/output/1711-audio_113412_eng=113200-video=2202800.m3u8': {
-                name: 'Channel 1711',
+                name: 'Diptto Tv',
                 server: 'gpcdn.net'
             },
             'https://owrcovcrpy.gpcdn.net/bpk-tv/1705/output/1705-audio_113352_eng=113200-video=2202800.m3u8': {
-                name: 'channel EKattur',
+                name: 'EKattur',
                 server: 'gpcdn.net'
             },
             'https://owrcovcrpy.gpcdn.net/bpk-tv/1704/output/1704-audio_113342_eng=113200-video=1692000.m3u8': {
@@ -291,7 +301,7 @@
                 server: 'gpcdn.net'
             },
             'https://owrcovcrpy.gpcdn.net/bpk-tv/1708/output/1708-audio_113382_eng=113200-video=2407200.m3u8': {
-                name: 'Channel 1708',
+                name: 'News24 Bangla',
                 server: 'gpcdn.net'
             }
         };
